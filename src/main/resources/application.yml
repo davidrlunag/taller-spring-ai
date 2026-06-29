@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: spring-ai-travel-advisor
+  ai:
+    anthropic:
+      api-key: ${ANTHROPIC_API_KEY:demo-key-set-ANTHROPIC_API_KEY}
+      chat:
+        model: ${ANTHROPIC_MODEL:claude-haiku-4-5}
+        options:
+          temperature: 0.2
+
+travel:
+  reports-api:
+    base-url: ${REPORTS_API_BASE_URL:http://localhost:8080/mock-api}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
