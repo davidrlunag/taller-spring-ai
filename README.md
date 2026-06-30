@@ -1,19 +1,26 @@
-# Spring AI Travel Advisor - Anthropic
+# Spring AI Travel Advisor - Anthropic Basico
 
-Proyecto para un taller de Spring Boot y Spring AI. Esta rama muestra como conectar un chatbot a Anthropic Claude, obtener datos desde un API y pedirle al modelo una recomendacion basada en ese reporte.
+Proyecto minimo para un taller de Spring Boot y Spring AI. Esta rama solo llama al LLM y devuelve la respuesta a una pregunta del usuario: sin RAG, sin APIs externas, sin tool calling y sin mocks.
 
 ## Ramas sugeridas para el taller
 
 - `codex/base-spring-boot`: proyecto base generado con Spring Boot.
-- `codex/openai-chatbot`: primer caso de uso con OpenAI.
-- `codex/anthropic-chatbot`: el mismo caso de uso con Anthropic.
+- `codex/anthropic-chatbot`: chatbot con Anthropic y API de reportes.
+- `codex/anthropic-sse-support`: Anthropic consumido como stream/SSE.
+- `codex/anthropic-basic-llm`: llamada minima al LLM.
+- `codex/anthropic-rag-simple`: Anthropic + documentos locales.
+- `codex/anthropic-rag-external-api`: Anthropic + API externo de conocimiento.
+- `codex/anthropic-tool-calling`: Anthropic decide que tools consultar.
+- `codex/anthropic-response-evaluation`: evaluacion deterministica y evaluacion LLM opcional.
 
 ## Ejecutar
 
-Configura tu llave de Anthropic:
+Configura Anthropic:
 
 ```powershell
-$env:ANTHROPIC_API_KEY="tu_api_key"
+$env:ANTHROPIC_BASE_URL="http://localhost:8082"
+$env:ANTHROPIC_API_KEY="freecc"
+$env:ANTHROPIC_MODEL="claude-haiku-4-5"
 ```
 
 Si Maven falla con `PKIX path building failed` al descargar dependencias, en Windows puedes ejecutar antes:
@@ -28,22 +35,20 @@ Arranca la aplicacion:
 .\mvnw.cmd spring-boot:run
 ```
 
-Prueba el chatbot:
+Prueba el endpoint basico:
 
 ```powershell
-curl -X POST http://localhost:8080/api/recommendations `
+curl -X POST http://localhost:8080/api/chat `
   -H "Content-Type: application/json" `
-  -d "{\"placeId\":\"poas-volcano\",\"travelerProfile\":\"familia con poco tiempo y ganas de naturaleza\"}"
+  -d "{\"question\":\"Responde en una frase: esta funcionando la conexion con el LLM?\"}"
 ```
 
-Tambien puedes consultar el API simulado directamente:
+La respuesta tiene esta forma:
 
-```powershell
-curl http://localhost:8080/mock-api/places/poas-volcano/report
+```json
+{
+  "provider": "anthropic",
+  "question": "Responde en una frase: esta funcionando la conexion con el LLM?",
+  "answer": "Si, la conexion con el LLM esta funcionando correctamente."
+}
 ```
-
-Valores validos para `placeId`:
-
-- `poas-volcano`
-- `old-san-juan`
-- `generic-mall`
