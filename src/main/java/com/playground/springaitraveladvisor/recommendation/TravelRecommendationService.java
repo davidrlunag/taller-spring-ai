@@ -1,5 +1,8 @@
 package com.playground.springaitraveladvisor.recommendation;
 
+import java.time.Duration;
+import java.util.List;
+
 import com.playground.springaitraveladvisor.reports.PlaceReport;
 import com.playground.springaitraveladvisor.reports.PlaceReportClient;
 import org.springframework.ai.chat.client.ChatClient;
@@ -36,7 +39,7 @@ public class TravelRecommendationService {
 				? "viajero general"
 				: request.travelerProfile();
 
-		String recommendation = chatClient.prompt()
+		List<String> chunks = chatClient.prompt()
 				.user(userSpec -> userSpec
 						.text("""
 								Perfil del viajero:
@@ -53,8 +56,11 @@ public class TravelRecommendationService {
 								""")
 						.param("travelerProfile", travelerProfile)
 						.param("report", toJson(report)))
-				.call()
-				.content();
+				.stream()
+				.content()
+				.collectList()
+				.block(Duration.ofSeconds(60));
+		String recommendation = chunks == null ? "" : String.join("", chunks);
 
 		return new RecommendationResponse(
 				"anthropic",
